@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { api, ApiError } from '../api/client'
 import type { BookListItem, Profile, ReadingActivity } from '../api/types'
+import { BookNotesField, BookNotesView } from '../components/BookNotes'
 import { ReadingHeatmap } from '../components/ReadingHeatmap'
 import { SketchPage } from '../components/SketchPage'
 import { StarBurst } from '../components/CelestialDecor'
@@ -78,7 +79,6 @@ export function ProfilePage() {
       setProfile(updated)
       setDraft(updated)
       setEditing(false)
-      setMessage('Профиль сохранён')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Не удалось сохранить')
     } finally {
@@ -159,15 +159,16 @@ export function ProfilePage() {
               />
             </label>
           ))}
-          <label className="block sm:col-span-2">
-            <span className="text-sm font-semibold text-navy">О себе</span>
-            <textarea
+          <div className="sm:col-span-2">
+            <p className="mb-3 text-sm font-semibold text-navy">О себе</p>
+            <BookNotesField
               value={draft.bio}
-              onChange={(e) => setDraft({ ...draft, bio: e.target.value })}
-              rows={3}
-              className="mt-1 w-full border-2 border-dashed border-navy/20 bg-paper-deep/30 px-3 py-2 outline-none focus:border-gold"
+              onChange={(bio) => setDraft({ ...draft, bio })}
+              prompts={[]}
+              rows={8}
+              placeholder={'Расскажите о себе в Markdown…\n\n# О себе\nтекст'}
             />
-          </label>
+          </div>
           <div className="flex flex-wrap justify-end gap-3 sm:col-span-2">
             <button
               type="button"
@@ -200,16 +201,9 @@ export function ProfilePage() {
               </p>
             </div>
           ))}
-          <div className="sm:col-span-2 border border-dashed border-ochre/40 bg-paper-deep/30 p-4">
-            <p className="text-sm font-medium text-navy/70">О себе</p>
-            <p
-              className={[
-                'mt-2 whitespace-pre-wrap leading-relaxed text-ink',
-                profile.bio.trim() ? '' : 'italic text-navy/40',
-              ].join(' ')}
-            >
-              {emptyLabel(profile.bio)}
-            </p>
+          <div className="sm:col-span-2">
+            <p className="mb-2 text-sm font-medium text-navy/70">О себе</p>
+            <BookNotesView markdown={profile.bio} empty="ещё не указано" />
           </div>
         </div>
       )}

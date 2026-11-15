@@ -2,9 +2,14 @@ import { useMemo, useState } from 'react'
 import type { ActivityDay, BookListItem } from '../api/types'
 import { Link } from 'react-router-dom'
 
+/** Local calendar day — no UTC shift. */
+function atLocalDay(y: number, m: number, d: number): Date {
+  return new Date(y, m, d)
+}
+
 function parseDay(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number)
-  return new Date(y, m - 1, d)
+  return atLocalDay(y, m - 1, d)
 }
 
 function toIso(d: Date): string {
@@ -14,23 +19,57 @@ function toIso(d: Date): string {
   return `${y}-${m}-${day}`
 }
 
-function startOfWeekMonday(d: Date): Date {
-  const copy = new Date(d)
-  const day = (copy.getDay() + 6) % 7
-  copy.setDate(copy.getDate() - day)
-  copy.setHours(0, 0, 0, 0)
-  return copy
+function startOfDay(d: Date): Date {
+  return atLocalDay(d.getFullYear(), d.getMonth(), d.getDate())
 }
 
-function levelClass(count: number): string {
-  if (count <= 0) return 'bg-cloud/60'
-  if (count === 1) return 'bg-sky/70'
-  if (count === 2) return 'bg-cobalt/70'
-  if (count === 3) return 'bg-navy/80'
-  return 'bg-gold'
+function addDays(d: Date, n: number): Date {
+  return atLocalDay(d.getFullYear(), d.getMonth(), d.getDate() + n)
+}
+
+/** Monday of the week that contains `d` (Mon=0 … Sun=6). */
+function startOfWeekMonday(d: Date): Date {
+  const day = startOfDay(d)
+  const mondayOffset = (day.getDay() + 6) % 7
+  return addDays(day, -mondayOffset)
+}
+
+function dayClass(read: boolean): string {
+  return read ? 'bg-cobalt/80' : 'bg-cloud/60'
+}
+
+function formatDayTitle(d: Date, read: boolean): string {
+  const date = d.toLocaleDateString('ru-RU', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+  return `${date}: ${read ? 'чтение' : 'без чтения'}`
 }
 
 const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+const MONTHS = [
+  'янв',
+  'фев',
+  'мар',
+  'апр',
+  'май',
+  'июн',
+  'июл',
+  'авг',
+  'сен',
+  'окт',
+  'ноя',
+  'дек',
+]
+
+type DayCell = {
+  date: Date
+  iso: string
+  /** Shown in the grid (in selected year and not in the future). */
+  visible: boolean
+}
 
 export function ReadingHeatmap({
   year,
@@ -48,108 +87,152 @@ export function ReadingHeatmap({
   const [selected, setSelected] = useState<ActivityDay | null>(null)
 
   const { weeks, monthLabels } = useMemo(() => {
-    const yearStart = new Date(year, 0, 1)
-    const yearEnd = new Date(year, 11, 31)
-    let cursor = startOfWeekMonday(yearStart)
-    const end = startOfWeekMonday(yearEnd)
-    end.setDate(end.getDate() + 7)
+    const today = startOfDay(new Date())
+    const yearStart = atLocalDay(year, 0, 1)
+    const rangeEnd =
+      year < today.getFullYear()
+        ? atLocalDay(year, 11, 31)
+        : year > today.getFullYear()
+          ? yearStart
+          : today
 
-    const weeksArr: Date[][] = []
+    // Columns = weeks; each column has 7 day-cells (Mon→Sun).
+    let weekStart = startOfWeekMonday(yearStart)
+    const lastWeekStart = startOfWeekMonday(rangeEnd)
+
+    const weeksArr: DayCell[][] = []
     const labels: { weekIndex: number; label: string }[] = []
-    let lastMonth = -1
     let weekIndex = 0
 
-    while (cursor < end) {
-      const week: Date[] = []
+    while (weekStart.getTime() <= lastWeekStart.getTime()) {
+      const week: DayCell[] = []
       for (let i = 0; i < 7; i++) {
-        const cell = new Date(cursor)
-        cell.setDate(cursor.getDate() + i)
-        week.push(cell)
-      }
-      const mid = week[3]
-      if (mid.getFullYear() === year && mid.getMonth() !== lastMonth) {
-        lastMonth = mid.getMonth()
-        labels.push({
-          weekIndex,
-          label: mid.toLocaleString('ru-RU', { month: 'short' }),
+        const date = addDays(weekStart, i)
+        const inYear = date.getFullYear() === year
+        const inFuture = date.getTime() > today.getTime()
+        week.push({
+          date,
+          iso: toIso(date),
+          visible: inYear && !inFuture && date.getTime() <= rangeEnd.getTime(),
         })
       }
+
+      // GitHub rule: month label sits on the week that contains the 1st.
+      const firstOfMonth = week.find(
+        (cell) =>
+          cell.visible &&
+          cell.date.getDate() === 1 &&
+          cell.date.getFullYear() === year,
+      )
+      if (firstOfMonth) {
+        labels.push({
+          weekIndex,
+          label: MONTHS[firstOfMonth.date.getMonth()],
+        })
+      }
+
       weeksArr.push(week)
-      cursor.setDate(cursor.getDate() + 7)
+      weekStart = addDays(weekStart, 7)
       weekIndex++
     }
 
     return { weeks: weeksArr, monthLabels: labels }
   }, [year])
 
+  const labelByWeek = useMemo(() => {
+    const map = new Map<number, string>()
+    for (const m of monthLabels) map.set(m.weekIndex, m.label)
+    return map
+  }, [monthLabels])
+
+  const colCount = Math.max(weeks.length, 1)
   const gridStyle = {
-    gridTemplateColumns: `1.75rem repeat(${weeks.length}, minmax(0, 1fr))`,
-  }
+    width: '100%',
+    gridTemplateColumns: `1.75rem repeat(${colCount}, minmax(0, 1fr))`,
+  } as const
 
   return (
     <div className="w-full">
-      <div className="w-full overflow-x-auto pb-2">
-        <div className="min-w-[36rem] w-full">
+      <div className="w-full min-w-0 overflow-x-auto pb-2">
+        <div className="w-full min-w-[36rem]">
           <div className="mb-1 grid gap-[3px]" style={gridStyle}>
             <div />
-            {weeks.map((_, wi) => {
-              const label = monthLabels.find((m) => m.weekIndex === wi)
-              return (
-                <div
-                  key={wi}
-                  className="overflow-hidden text-[10px] leading-none text-navy/60"
-                >
-                  {label?.label ?? ''}
-                </div>
-              )
-            })}
+            {weeks.map((_, wi) => (
+              <div key={wi} className="relative h-3 min-w-0 overflow-visible">
+                {labelByWeek.get(wi) && (
+                  <span className="pointer-events-none absolute left-0 top-0 z-10 whitespace-nowrap text-[10px] leading-none text-navy/60">
+                    {labelByWeek.get(wi)}
+                  </span>
+                )}
+              </div>
+            ))}
           </div>
 
           <div className="grid gap-[3px]" style={gridStyle}>
-            {WEEKDAYS.map((day, di) => (
-              <div key={day} className="contents">
+            {WEEKDAYS.map((weekday, di) => (
+              <div key={weekday} className="contents">
                 <div className="flex items-center text-[10px] leading-none text-navy/55">
-                  {di % 2 === 0 ? day : ''}
+                  {di % 2 === 0 ? weekday : ''}
                 </div>
                 {weeks.map((week, wi) => {
                   const cell = week[di]
-                  const iso = toIso(cell)
-                  const inYear = cell.getFullYear() === year
-                  const activity = byDay.get(iso)
-                  const count = activity?.count ?? 0
+                  const activity = byDay.get(cell.iso)
+                  const read = (activity?.count ?? 0) > 0
                   return (
-                    <button
-                      key={iso}
-                      type="button"
-                      disabled={!inYear}
-                      title={inYear ? `${iso}: ${count}` : undefined}
-                      onClick={() => {
-                        if (activity) setSelected(activity)
-                        else setSelected(null)
-                      }}
-                      className={[
-                        'aspect-square w-full rounded-[2px] border border-navy/15',
-                        inYear ? levelClass(count) : 'border-transparent bg-transparent',
-                        inYear && count > 0 ? 'cursor-pointer hover:ring-1 hover:ring-gold' : '',
-                      ].join(' ')}
-                    />
+                    <div
+                      key={`${wi}-${cell.iso}`}
+                      className="relative w-full min-w-0 pb-[100%]"
+                    >
+                      <button
+                        type="button"
+                        disabled={!cell.visible}
+                        title={
+                          cell.visible
+                            ? formatDayTitle(cell.date, read)
+                            : undefined
+                        }
+                        aria-label={
+                          cell.visible
+                            ? formatDayTitle(cell.date, read)
+                            : undefined
+                        }
+                        onClick={() => {
+                          if (!cell.visible) return
+                          if (activity) setSelected(activity)
+                          else setSelected(null)
+                        }}
+                        className={[
+                          'absolute inset-0 rounded-[2px] p-0',
+                          cell.visible
+                            ? `border border-navy/15 ${dayClass(read)}`
+                            : 'border-transparent bg-transparent',
+                          cell.visible && read
+                            ? 'cursor-pointer hover:ring-1 hover:ring-gold'
+                            : '',
+                        ].join(' ')}
+                      />
+                    </div>
                   )
                 })}
               </div>
             ))}
           </div>
-
-          <div className="mt-3 flex items-center gap-2 text-xs text-navy/70">
-            <span>меньше</span>
-            {[0, 1, 2, 3, 4].map((n) => (
-              <span
-                key={n}
-                className={`inline-block h-3 w-3 rounded-[2px] border border-navy/15 ${levelClass(n)}`}
-              />
-            ))}
-            <span>больше</span>
-          </div>
         </div>
+      </div>
+
+      <div className="mt-3 flex items-center gap-3 text-xs text-navy/70">
+        <span className="flex items-center gap-1.5">
+          <span
+            className={`inline-block h-3 w-3 rounded-[2px] border border-navy/15 ${dayClass(false)}`}
+          />
+          без чтения
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span
+            className={`inline-block h-3 w-3 rounded-[2px] border border-navy/15 ${dayClass(true)}`}
+          />
+          чтение
+        </span>
       </div>
 
       {selected && (
@@ -160,9 +243,7 @@ export function ReadingHeatmap({
               month: 'long',
               year: 'numeric',
             })}
-            {' — '}
-            {selected.count}{' '}
-            {selected.count === 1 ? 'книга' : selected.count < 5 ? 'книги' : 'книг'}
+            {' — чтение'}
           </p>
           <ul className="mt-2 space-y-1">
             {selected.books.map((b: BookListItem) => (

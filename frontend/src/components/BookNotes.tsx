@@ -47,10 +47,18 @@ type FieldProps = {
   value: string
   onChange: (value: string) => void
   rows?: number
+  prompts?: readonly string[]
+  placeholder?: string
 }
 
-/** Raw markdown editor: prompt chips insert `# Heading` lines. */
-export function BookNotesField({ value, onChange, rows = 14 }: FieldProps) {
+/** Raw markdown editor; optional prompt chips insert `# Heading` lines. */
+export function BookNotesField({
+  value,
+  onChange,
+  rows = 14,
+  prompts = NOTE_PROMPTS,
+  placeholder = 'Пишите в Markdown…\n\n# Заголовок\nтекст',
+}: FieldProps) {
   const ref = useRef<HTMLTextAreaElement>(null)
 
   function insertHeading(title: string) {
@@ -82,34 +90,42 @@ export function BookNotesField({ value, onChange, rows = 14 }: FieldProps) {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        {NOTE_PROMPTS.map((title) => (
-          <button
-            key={title}
-            type="button"
-            onClick={() => insertHeading(title)}
-            className="border border-dashed border-cobalt/50 px-3 py-1 text-sm font-medium text-cobalt transition hover:border-navy hover:text-navy"
-          >
-            {title}
-          </button>
-        ))}
-      </div>
+      {prompts.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {prompts.map((title) => (
+            <button
+              key={title}
+              type="button"
+              onClick={() => insertHeading(title)}
+              className="border border-dashed border-cobalt/50 px-3 py-1 text-sm font-medium text-cobalt transition hover:border-navy hover:text-navy"
+            >
+              {title}
+            </button>
+          ))}
+        </div>
+      )}
       <textarea
         ref={ref}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={rows}
         spellCheck
-        placeholder={'Пишите заметки в Markdown…\n\n# Заголовок\nтекст'}
+        placeholder={placeholder}
         className="notes-editor w-full resize-y border-2 border-gold/40 bg-paper px-3 py-3 font-mono text-sm leading-relaxed text-ink outline-none focus:border-gold"
       />
     </div>
   )
 }
 
-export function BookNotesView({ markdown }: { markdown: string }) {
+export function BookNotesView({
+  markdown,
+  empty = 'Пока нет заметок',
+}: {
+  markdown: string
+  empty?: string
+}) {
   if (!markdown.trim()) {
-    return <p className="text-base text-navy/50">Пока нет заметок</p>
+    return <p className="text-base italic text-navy/40">{empty}</p>
   }
 
   return (
