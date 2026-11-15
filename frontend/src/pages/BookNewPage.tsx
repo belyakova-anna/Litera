@@ -7,6 +7,7 @@ import { BookCover } from '../components/BookCover'
 import { BookNotesField, notesPayload } from '../components/BookNotes'
 import { CoverPicker } from '../components/CoverPicker'
 import { SketchPage } from '../components/SketchPage'
+import { StatusPicker } from '../components/StatusPicker'
 
 export function BookNewPage() {
   const navigate = useNavigate()
@@ -179,19 +180,14 @@ export function BookNewPage() {
                 className="mt-1 w-full border-b-2 border-navy/20 bg-transparent px-1 py-1 outline-none focus:border-gold"
               />
             </label>
-            <label className="block sm:max-w-xs">
+            <div>
               <span className="text-sm font-semibold text-navy">Статус</span>
-              <select
+              <StatusPicker
                 value={status}
-                onChange={(e) => setStatus(e.target.value as BookStatus)}
-                className="mt-1 w-full border-2 border-navy/20 bg-paper px-2 py-2 outline-none focus:border-gold"
-              >
-                <option value="reading">читаю</option>
-                <option value="finished">прочитано</option>
-                <option value="paused">на паузе</option>
-                <option value="want">хочу прочитать</option>
-              </select>
-            </label>
+                onChange={setStatus}
+                className="mt-2"
+              />
+            </div>
           </div>
         </div>
 

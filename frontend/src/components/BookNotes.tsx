@@ -91,13 +91,13 @@ export function BookNotesField({
   return (
     <div className="space-y-3">
       {prompts.length > 0 && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
           {prompts.map((title) => (
             <button
               key={title}
               type="button"
               onClick={() => insertHeading(title)}
-              className="border border-dashed border-cobalt/50 px-3 py-1 text-sm font-medium text-cobalt transition hover:border-navy hover:text-navy"
+              className="text-sm text-ochre underline decoration-ochre/35 underline-offset-4 transition hover:text-navy hover:decoration-navy/40"
             >
               {title}
             </button>

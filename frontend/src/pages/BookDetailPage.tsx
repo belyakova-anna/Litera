@@ -11,13 +11,7 @@ import {
 } from '../components/BookNotes'
 import { CoverPicker } from '../components/CoverPicker'
 import { SketchPage } from '../components/SketchPage'
-
-const STATUS_LABEL: Record<string, string> = {
-  reading: 'читаю',
-  finished: 'прочитано',
-  paused: 'на паузе',
-  want: 'хочу прочитать',
-}
+import { StatusPicker } from '../components/StatusPicker'
 
 type Meta = {
   title: string
@@ -207,20 +201,14 @@ export function BookDetailPage() {
                     className="mt-1 w-full border-b-2 border-navy/20 bg-transparent outline-none focus:border-gold"
                   />
                 </label>
-                <label className="block">
+                <div>
                   <span className="text-sm font-semibold text-navy">Статус</span>
-                  <select
+                  <StatusPicker
                     value={meta.status}
-                    onChange={(e) => setMeta({ ...meta, status: e.target.value as BookStatus })}
-                    className="mt-1 w-full max-w-xs border-2 border-navy/20 bg-paper px-2 py-1 outline-none focus:border-gold"
-                  >
-                    {Object.entries(STATUS_LABEL).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    onChange={(status) => setMeta({ ...meta, status })}
+                    className="mt-2"
+                  />
+                </div>
               </div>
             ) : (
               <>
@@ -234,21 +222,14 @@ export function BookDetailPage() {
                   {book.genre && (
                     <p className="text-sm font-medium text-ochre">{book.genre}</p>
                   )}
-                  <label className="inline-flex items-center">
-                    <span className="sr-only">Статус</span>
-                    <select
-                      value={book.status}
-                      onChange={(e) => void changeStatus(e.target.value as BookStatus)}
-                      className="cursor-pointer border border-dashed border-cobalt/40 bg-transparent px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-cobalt outline-none hover:border-cobalt focus:border-gold"
-                    >
-                      {Object.entries(STATUS_LABEL).map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
                 </div>
+                <StatusPicker
+                  value={book.status}
+                  onChange={(status) => void changeStatus(status)}
+                  size="sm"
+                  variant="menu"
+                  className="mt-3"
+                />
               </>
             )}
           </div>

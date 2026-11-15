@@ -1,13 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { BookListItem } from '../api/types'
 import { BookCover } from './BookCover'
-
-const STATUS: Record<string, string> = {
-  reading: 'читаю',
-  finished: 'прочитано',
-  paused: 'на паузе',
-  want: 'хочу прочитать',
-}
+import { STATUS_LABEL } from './StatusPicker'
 
 const ROTATIONS = ['rotate-1', '-rotate-1', 'rotate-2', '-rotate-2', 'rotate-0']
 
@@ -26,7 +20,7 @@ export function BookSticker({ book, index = 0 }: { book: BookListItem; index?: n
           </h3>
           <p className="mt-1 text-sm text-ink/70">{book.author || 'Автор неизвестен'}</p>
           <p className="mt-2 inline-block border border-dashed border-cobalt/40 px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-cobalt">
-            {STATUS[book.status] ?? book.status}
+            {STATUS_LABEL[book.status] ?? book.status}
           </p>
         </div>
       </div>
