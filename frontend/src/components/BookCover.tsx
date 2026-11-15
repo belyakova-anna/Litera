@@ -1,10 +1,9 @@
+/** Width + 2:3 book aspect — same proportions everywhere. */
 const SIZES = {
-  sm: { box: 'h-14 w-10', star: 'text-lg' },
-  card: { box: 'h-28 w-20', star: 'text-2xl' },
-  md: { box: 'h-36 w-24', star: 'text-2xl' },
-  /** Tall enough to sit beside title → status on the new-book form. */
-  form: { box: 'h-full min-h-56 w-36', star: 'text-3xl' },
-  lg: { box: 'h-44 w-32', star: 'text-3xl' },
+  sm: { box: 'w-10', star: 'text-lg' },
+  card: { box: 'w-20', star: 'text-2xl' },
+  md: { box: 'w-28', star: 'text-2xl' },
+  lg: { box: 'w-32', star: 'text-3xl' },
 } as const
 
 /** Cover slot: API image when present, otherwise the shared ✦ placeholder. */
@@ -21,17 +20,13 @@ export function BookCover({
 
   return (
     <div
-      className={`shrink-0 overflow-hidden border border-gold/50 bg-cloud/40 ${box} ${className}`}
+      className={`flex aspect-[2/3] shrink-0 items-center justify-center overflow-hidden border border-gold/50 bg-navy/10 font-display text-gold ${box} ${className}`}
       aria-hidden={!src}
     >
       {src ? (
         <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
       ) : (
-        <div
-          className={`flex h-full w-full items-center justify-center bg-navy/10 font-display text-gold ${star}`}
-        >
-          ✦
-        </div>
+        <span className={star}>✦</span>
       )}
     </div>
   )

@@ -127,19 +127,8 @@ export function ProfilePage() {
   return (
     <SketchPage
       title={shown.display_name || 'Читатель'}
-      subtitle={
-        editing ? (
-          <p className="text-sm font-medium">редактирование профиля</p>
-        ) : (
-          <p className="font-script text-2xl">профиль среди созвездий</p>
-        )
-      }
-    >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-navy/70">
-          {editing ? 'режим правки' : 'режим просмотра'}
-        </p>
-        {!editing ? (
+      actions={
+        !editing ? (
           <button
             type="button"
             onClick={startEdit}
@@ -155,9 +144,9 @@ export function ProfilePage() {
           >
             Отменить
           </button>
-        )}
-      </div>
-
+        )
+      }
+    >
       {editing ? (
         <form onSubmit={onSave} className="grid gap-5 sm:grid-cols-2">
           {FIELDS.map(([key, label]) => (
@@ -179,20 +168,20 @@ export function ProfilePage() {
               className="mt-1 w-full border-2 border-dashed border-navy/20 bg-paper-deep/30 px-3 py-2 outline-none focus:border-gold"
             />
           </label>
-          <div className="flex flex-wrap gap-3 sm:col-span-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className="border-2 border-navy bg-navy px-5 py-2 text-sm font-semibold text-gold-soft hover:bg-cobalt disabled:opacity-60"
-            >
-              {saving ? 'Сохраняю…' : 'Сохранить'}
-            </button>
+          <div className="flex flex-wrap justify-end gap-3 sm:col-span-2">
             <button
               type="button"
               onClick={cancelEdit}
               className="border-2 border-navy/30 px-5 py-2 text-sm font-semibold text-navy hover:border-navy"
             >
               Отмена
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="border-2 border-navy bg-navy px-5 py-2 text-sm font-semibold text-gold-soft hover:bg-cobalt disabled:opacity-60"
+            >
+              {saving ? 'Сохраняю…' : 'Сохранить'}
             </button>
           </div>
         </form>

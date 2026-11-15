@@ -89,51 +89,26 @@ export function Sun({
 export function EngravedFrame({ children }: { children: ReactNode }) {
   return (
     <div className="relative">
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <svg
-          className="h-full w-full"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden
-        >
-          <rect
-            x="1.2"
-            y="1.2"
-            width="97.6"
-            height="97.6"
-            fill="none"
-            stroke="#c9a227"
-            strokeWidth="0.7"
-            rx="0.4"
-            vectorEffect="non-scaling-stroke"
-          />
-          <rect
-            x="2.4"
-            y="2.4"
-            width="95.2"
-            height="95.2"
-            fill="none"
-            stroke="#1e3a5f"
-            strokeWidth="0.35"
-            rx="0.3"
-            opacity="0.55"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        <div className="absolute left-3 top-3">
+      {/* Single gold frame; left inset clears the sketch ribbon (w-4). */}
+      <div
+        className="pointer-events-none absolute top-3 right-3 bottom-3 left-6 z-0 border border-gold sm:left-7"
+        aria-hidden
+      />
+      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
+        <div className="absolute left-8 top-4 sm:left-9">
           <StarBurst size={22} />
         </div>
-        <div className="absolute right-3 top-3">
+        <div className="absolute right-5 top-4">
           <Crescent size={24} />
         </div>
-        <div className="absolute bottom-3 left-3">
+        <div className="absolute bottom-4 left-8 sm:left-9">
           <Crescent size={20} className="-scale-x-100" />
         </div>
-        <div className="absolute bottom-3 right-3">
+        <div className="absolute bottom-4 right-5">
           <StarBurst size={22} />
         </div>
       </div>
-      <div className="relative z-10 px-8 py-10 sm:px-12 sm:py-12">{children}</div>
+      <div className="relative z-10 py-10 pl-10 pr-8 sm:py-12 sm:pl-14 sm:pr-12">{children}</div>
     </div>
   )
 }

@@ -298,7 +298,12 @@ export function BookDetailPage() {
           />
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
+          {(message || error) && (
+            <span className={`text-sm ${error ? 'text-ochre' : 'text-cobalt'}`}>
+              {error ?? message}
+            </span>
+          )}
           <button
             type="button"
             onClick={saveNotes}
@@ -307,11 +312,6 @@ export function BookDetailPage() {
           >
             {saving ? 'Сохраняю…' : 'Сохранить заметки'}
           </button>
-          {(message || error) && (
-            <span className={`text-sm ${error ? 'text-ochre' : 'text-cobalt'}`}>
-              {error ?? message}
-            </span>
-          )}
         </div>
       </section>
     </SketchPage>

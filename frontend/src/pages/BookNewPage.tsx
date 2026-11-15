@@ -95,10 +95,10 @@ export function BookNewPage() {
   return (
     <SketchPage title="Новая запись">
       <form onSubmit={onSubmit} className="space-y-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
-          <BookCover src={coverUrl} size="form" className="self-center sm:self-stretch" />
-          <div className="grid min-w-0 flex-1 gap-4 sm:grid-cols-2">
-            <div className="relative z-30 sm:col-span-2">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <BookCover src={coverUrl} size="lg" className="self-center sm:self-start" />
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
+            <div className="relative z-30">
               <label className="block">
                 <span className="text-sm font-semibold text-navy">Название</span>
                 <span className="relative mt-1 block">
@@ -159,7 +159,7 @@ export function BookNewPage() {
                 className="mt-1 w-full border-b-2 border-navy/20 bg-transparent px-1 py-1 outline-none focus:border-gold"
               />
             </label>
-            <label className="block sm:col-span-2 sm:max-w-xs">
+            <label className="block sm:max-w-xs">
               <span className="text-sm font-semibold text-navy">Статус</span>
               <select
                 value={status}
@@ -177,13 +177,15 @@ export function BookNewPage() {
 
         {error && <p className="text-ochre">{error}</p>}
 
-        <button
-          type="submit"
-          disabled={saving || !title.trim()}
-          className="border-2 border-navy bg-navy px-5 py-2 text-sm font-semibold text-gold-soft hover:bg-cobalt disabled:opacity-60"
-        >
-          {saving ? 'Сохраняю…' : 'Добавить в дневник'}
-        </button>
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={saving || !title.trim()}
+            className="border-2 border-navy bg-navy px-5 py-2 text-sm font-semibold text-gold-soft hover:bg-cobalt disabled:opacity-60"
+          >
+            {saving ? 'Сохраняю…' : 'Добавить в дневник'}
+          </button>
+        </div>
       </form>
     </SketchPage>
   )

@@ -5,10 +5,12 @@ export function SketchPage({
   children,
   title,
   subtitle,
+  actions,
 }: {
   children: ReactNode
   title?: string
   subtitle?: ReactNode
+  actions?: ReactNode
 }) {
   return (
     <article className="page-enter mx-auto w-full max-w-5xl">
@@ -21,13 +23,16 @@ export function SketchPage({
           <Sun size={48} />
         </div>
         <EngravedFrame>
-          {(title || subtitle) && (
+          {(title || subtitle || actions) && (
             <header className="mb-8 border-b border-dashed border-gold/50 pb-5">
-              {title && (
-                <h1 className="font-display text-4xl font-semibold tracking-wide text-navy sm:text-5xl">
-                  {title}
-                </h1>
-              )}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {title && (
+                  <h1 className="font-display text-4xl font-semibold tracking-wide text-navy sm:text-5xl">
+                    {title}
+                  </h1>
+                )}
+                {actions && <div className="shrink-0">{actions}</div>}
+              </div>
               {subtitle && <div className="mt-2 text-ochre">{subtitle}</div>}
             </header>
           )}

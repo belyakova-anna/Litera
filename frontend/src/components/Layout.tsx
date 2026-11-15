@@ -38,7 +38,7 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
             </NavLink>
             <button
               type="button"
-              className="text-sm font-medium text-rose/90 hover:text-rose"
+              className="text-base font-medium tracking-wide text-rose/90 hover:text-rose"
               onClick={async () => {
                 await api.logout()
                 onLogout()
