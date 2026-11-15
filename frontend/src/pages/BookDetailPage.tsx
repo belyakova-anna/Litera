@@ -99,6 +99,18 @@ export function BookDetailPage() {
     }
   }
 
+  async function changeStatus(status: BookStatus) {
+    if (!id || !book || status === book.status) return
+    setError(null)
+    try {
+      const updated = await api.updateBook(id, { status })
+      setBook(updated)
+      setMeta(metaFromBook(updated))
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Не удалось сменить статус')
+    }
+  }
+
   async function removeBook() {
     if (!id || !confirm('Удалить книгу из дневника?')) return
     await api.deleteBook(id)
@@ -222,9 +234,20 @@ export function BookDetailPage() {
                   {book.genre && (
                     <p className="text-sm font-medium text-ochre">{book.genre}</p>
                   )}
-                  <p className="inline-block border border-dashed border-cobalt/40 px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-cobalt">
-                    {STATUS_LABEL[book.status] ?? book.status}
-                  </p>
+                  <label className="inline-flex items-center">
+                    <span className="sr-only">Статус</span>
+                    <select
+                      value={book.status}
+                      onChange={(e) => void changeStatus(e.target.value as BookStatus)}
+                      className="cursor-pointer border border-dashed border-cobalt/40 bg-transparent px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-cobalt outline-none hover:border-cobalt focus:border-gold"
+                    >
+                      {Object.entries(STATUS_LABEL).map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                 </div>
               </>
             )}
@@ -235,7 +258,6 @@ export function BookDetailPage() {
       <section>
         {editing ? (
           <>
-            <h2 className="mb-4 font-display text-3xl text-navy">Заметки</h2>
             <BookNotesField value={markdown} onChange={setMarkdown} />
             <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
               {error && <span className="text-sm text-ochre">{error}</span>}

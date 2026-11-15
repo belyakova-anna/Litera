@@ -11,10 +11,13 @@ export function BookCover({
   src,
   className = '',
   size = 'md',
+  placeholder = true,
 }: {
   src: string | null | undefined
   className?: string
   size?: keyof typeof SIZES
+  /** When false and empty, render blank slot (e.g. under a full-area upload control). */
+  placeholder?: boolean
 }) {
   const { box, star } = SIZES[size]
 
@@ -30,13 +33,13 @@ export function BookCover({
           className="absolute inset-0 h-full w-full object-cover"
           loading="lazy"
         />
-      ) : (
+      ) : placeholder ? (
         <span
           className={`absolute inset-0 flex items-center justify-center font-display text-gold ${star}`}
         >
           ✦
         </span>
-      )}
+      ) : null}
     </div>
   )
 }

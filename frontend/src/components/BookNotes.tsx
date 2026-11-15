@@ -57,7 +57,7 @@ export function BookNotesField({
   onChange,
   rows = 14,
   prompts = NOTE_PROMPTS,
-  placeholder = 'Пишите в Markdown…\n\n# Заголовок\nтекст',
+  placeholder = 'Напишите пару слов',
 }: FieldProps) {
   const ref = useRef<HTMLTextAreaElement>(null)
 
@@ -117,16 +117,8 @@ export function BookNotesField({
   )
 }
 
-export function BookNotesView({
-  markdown,
-  empty = 'Пока нет заметок',
-}: {
-  markdown: string
-  empty?: string
-}) {
-  if (!markdown.trim()) {
-    return <p className="text-base italic text-navy/40">{empty}</p>
-  }
+export function BookNotesView({ markdown }: { markdown: string }) {
+  if (!markdown.trim()) return null
 
   return (
     <div data-color-mode="light" className="notes-preview">

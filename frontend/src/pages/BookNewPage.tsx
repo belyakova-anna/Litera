@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
 import type { BookStatus, GoogleBookSuggestion } from '../api/types'
 import { BookCover } from '../components/BookCover'
@@ -107,6 +107,11 @@ export function BookNewPage() {
 
   return (
     <SketchPage title="Новая запись">
+      <div className="-mt-2 mb-5">
+        <Link to="/books" className="text-sm font-medium text-cobalt underline">
+          ← к полке
+        </Link>
+      </div>
       <form onSubmit={onSubmit} className="space-y-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
           <CoverPicker src={coverUrl} onChange={setCover} size="lg" />
@@ -114,7 +119,7 @@ export function BookNewPage() {
             <div className="relative z-30">
               <label className="block">
                 <span className="text-sm font-semibold text-navy">Название</span>
-                <span className="relative mt-1 block">
+                <span className="mt-1 block">
                   <input
                     required
                     value={title}
@@ -128,15 +133,17 @@ export function BookNewPage() {
                     autoComplete="off"
                     className="w-full border-b-2 border-navy/20 bg-transparent px-1 py-1 outline-none focus:border-gold"
                   />
-                  {searching && (
-                    <span className="absolute right-1 top-1 text-sm text-ochre">ищу…</span>
-                  )}
                 </span>
               </label>
+              {searching && (
+                <div className="mt-2 border-2 border-gold/60 bg-paper px-3 py-4 shadow-[4px_6px_0_rgba(30,58,95,0.15)]">
+                  <p className="text-sm text-navy/50">Ищу в каталоге…</p>
+                </div>
+              )}
               {!searching && searchHint && (
                 <p className="mt-2 text-sm text-ochre">{searchHint}</p>
               )}
-              {suggestions.length > 0 && (
+              {!searching && suggestions.length > 0 && (
                 <ul className="mt-2 max-h-64 overflow-auto border-2 border-gold/60 bg-paper shadow-[4px_6px_0_rgba(30,58,95,0.15)]">
                   {suggestions.map((s) => (
                     <li key={s.google_books_id} className="border-b border-gold/30 last:border-b-0">
@@ -188,10 +195,7 @@ export function BookNewPage() {
           </div>
         </div>
 
-        <div>
-          <h2 className="mb-3 font-display text-2xl text-navy">Заметки</h2>
-          <BookNotesField value={notes} onChange={setNotes} rows={10} />
-        </div>
+        <BookNotesField value={notes} onChange={setNotes} rows={10} />
 
         {error && <p className="text-ochre">{error}</p>}
 
