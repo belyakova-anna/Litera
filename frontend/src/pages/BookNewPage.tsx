@@ -1,15 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
 import type { BookStatus, GoogleBookSuggestion } from '../api/types'
+import { BookCover } from '../components/BookCover'
 import { SketchPage } from '../components/SketchPage'
 
 export function BookNewPage() {
   const navigate = useNavigate()
-  const [query, setQuery] = useState('')
+  const skipSearchRef = useRef(false)
+  const searchGenRef = useRef(0)
   const [suggestions, setSuggestions] = useState<GoogleBookSuggestion[]>([])
   const [searching, setSearching] = useState(false)
+  const [searchHint, setSearchHint] = useState<string | null>(null)
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [genre, setGenre] = useState('')
@@ -21,33 +24,49 @@ export function BookNewPage() {
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    if (query.trim().length < 2) {
-      setSuggestions([])
+    if (skipSearchRef.current) {
+      skipSearchRef.current = false
       return
     }
+    if (title.trim().length < 2) {
+      searchGenRef.current += 1
+      setSuggestions([])
+      setSearching(false)
+      setSearchHint(null)
+      return
+    }
+    const gen = ++searchGenRef.current
     const handle = window.setTimeout(async () => {
       setSearching(true)
+      setSearchHint(null)
       try {
-        const items = await api.googleBooks(query.trim())
+        const items = await api.googleBooks(title.trim())
+        if (gen !== searchGenRef.current) return
         setSuggestions(items)
+        setSearchHint(items.length === 0 ? 'Ничего не нашлось — можно ввести название вручную' : null)
       } catch {
+        if (gen !== searchGenRef.current) return
         setSuggestions([])
+        setSearchHint('Поиск недоступен — введите название вручную')
       } finally {
-        setSearching(false)
+        if (gen === searchGenRef.current) setSearching(false)
       }
     }, 350)
     return () => window.clearTimeout(handle)
-  }, [query])
+  }, [title])
 
   function applySuggestion(s: GoogleBookSuggestion) {
+    skipSearchRef.current = true
+    searchGenRef.current += 1
     setTitle(s.title)
     setAuthor(s.author)
     setGenre(s.genre)
     setCoverUrl(s.cover_url)
     setGoogleId(s.google_books_id)
     setDescription(s.description_hint)
-    setQuery(s.title)
     setSuggestions([])
+    setSearchHint(null)
+    setSearching(false)
   }
 
   async function onSubmit(e: FormEvent) {
@@ -76,92 +95,84 @@ export function BookNewPage() {
   return (
     <SketchPage title="Новая запись">
       <form onSubmit={onSubmit} className="space-y-5">
-        <label className="relative block">
-          <span className="text-sm font-semibold text-navy">Поиск книги</span>
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Начните вводить название…"
-            className="mt-1 w-full border-2 border-navy/20 bg-paper-deep/40 px-3 py-2 outline-none focus:border-gold"
-          />
-          {searching && (
-            <span className="absolute right-3 top-9 text-sm text-ochre">ищу…</span>
-          )}
-          {suggestions.length > 0 && (
-            <ul className="absolute z-20 mt-1 max-h-64 w-full overflow-auto border-2 border-gold/60 bg-paper shadow-lg">
-              {suggestions.map((s) => (
-                <li key={s.google_books_id}>
-                  <button
-                    type="button"
-                    onClick={() => applySuggestion(s)}
-                    className="flex w-full gap-3 px-3 py-2 text-left hover:bg-cloud/50"
-                  >
-                    {s.cover_url ? (
-                      <img src={s.cover_url} alt="" className="h-14 w-10 object-cover" />
-                    ) : (
-                      <div className="flex h-14 w-10 items-center justify-center bg-navy/10 text-gold">
-                        ✦
-                      </div>
-                    )}
-                    <span>
-                      <span className="block font-display text-lg text-navy">{s.title}</span>
-                      <span className="block text-sm text-ink/60">{s.author}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </label>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block sm:col-span-2">
-            <span className="text-sm font-semibold text-navy">Название</span>
-            <input
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="mt-1 w-full border-b-2 border-navy/20 bg-transparent px-1 py-1 outline-none focus:border-gold"
-            />
-          </label>
-          <label className="block">
-            <span className="text-sm font-semibold text-navy">Автор</span>
-            <input
-              value={author}
-              onChange={(e) => setAuthor(e.target.value)}
-              className="mt-1 w-full border-b-2 border-navy/20 bg-transparent px-1 py-1 outline-none focus:border-gold"
-            />
-          </label>
-          <label className="block">
-            <span className="text-sm font-semibold text-navy">Жанр</span>
-            <input
-              value={genre}
-              onChange={(e) => setGenre(e.target.value)}
-              className="mt-1 w-full border-b-2 border-navy/20 bg-transparent px-1 py-1 outline-none focus:border-gold"
-            />
-          </label>
-          <label className="block">
-            <span className="text-sm font-semibold text-navy">Статус</span>
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value as BookStatus)}
-              className="mt-1 w-full border-2 border-navy/20 bg-paper px-2 py-2 outline-none focus:border-gold"
-            >
-              <option value="reading">читаю</option>
-              <option value="finished">прочитано</option>
-              <option value="paused">на паузе</option>
-              <option value="want">хочу прочитать</option>
-            </select>
-          </label>
-          {coverUrl && (
-            <div className="flex items-end">
-              <img
-                src={coverUrl}
-                alt=""
-                className="h-28 border border-gold/50 object-cover shadow-md"
-              />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
+          <BookCover src={coverUrl} size="form" className="self-center sm:self-stretch" />
+          <div className="grid min-w-0 flex-1 gap-4 sm:grid-cols-2">
+            <div className="relative z-30 sm:col-span-2">
+              <label className="block">
+                <span className="text-sm font-semibold text-navy">Название</span>
+                <span className="relative mt-1 block">
+                  <input
+                    required
+                    value={title}
+                    onChange={(e) => {
+                      setTitle(e.target.value)
+                      setGoogleId(null)
+                      setCoverUrl(null)
+                      setDescription(null)
+                    }}
+                    placeholder="Начните вводить — подскажу из каталога…"
+                    autoComplete="off"
+                    className="w-full border-b-2 border-navy/20 bg-transparent px-1 py-1 outline-none focus:border-gold"
+                  />
+                  {searching && (
+                    <span className="absolute right-1 top-1 text-sm text-ochre">ищу…</span>
+                  )}
+                </span>
+              </label>
+              {!searching && searchHint && (
+                <p className="mt-2 text-sm text-ochre">{searchHint}</p>
+              )}
+              {suggestions.length > 0 && (
+                <ul className="mt-2 max-h-64 overflow-auto border-2 border-gold/60 bg-paper shadow-[4px_6px_0_rgba(30,58,95,0.15)]">
+                  {suggestions.map((s) => (
+                    <li key={s.google_books_id} className="border-b border-gold/30 last:border-b-0">
+                      <button
+                        type="button"
+                        onClick={() => applySuggestion(s)}
+                        className="flex w-full gap-3 px-3 py-2 text-left hover:bg-cloud/50"
+                      >
+                        <BookCover src={s.cover_url} size="sm" />
+                        <span>
+                          <span className="block font-display text-lg text-navy">{s.title}</span>
+                          <span className="block text-sm text-ink/60">{s.author}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-          )}
+            <label className="block">
+              <span className="text-sm font-semibold text-navy">Автор</span>
+              <input
+                value={author}
+                onChange={(e) => setAuthor(e.target.value)}
+                className="mt-1 w-full border-b-2 border-navy/20 bg-transparent px-1 py-1 outline-none focus:border-gold"
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-navy">Жанр</span>
+              <input
+                value={genre}
+                onChange={(e) => setGenre(e.target.value)}
+                className="mt-1 w-full border-b-2 border-navy/20 bg-transparent px-1 py-1 outline-none focus:border-gold"
+              />
+            </label>
+            <label className="block sm:col-span-2 sm:max-w-xs">
+              <span className="text-sm font-semibold text-navy">Статус</span>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as BookStatus)}
+                className="mt-1 w-full border-2 border-navy/20 bg-paper px-2 py-2 outline-none focus:border-gold"
+              >
+                <option value="reading">читаю</option>
+                <option value="finished">прочитано</option>
+                <option value="paused">на паузе</option>
+                <option value="want">хочу прочитать</option>
+              </select>
+            </label>
+          </div>
         </div>
 
         {error && <p className="text-ochre">{error}</p>}

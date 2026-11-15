@@ -26,6 +26,8 @@ docker compose down
 
 ## Локальная разработка (без Docker)
 
+Скопируйте корневой `.env.example` в `.env` (если ещё нет) и при необходимости задайте `GOOGLE_BOOKS_API_KEY` — backend читает только этот файл.
+
 ### Backend
 
 ```bash
@@ -43,8 +45,6 @@ pnpm dev
 ```
 
 Откройте http://localhost:5173 — `/api` проксируется на backend.
-
-Для стабильного автокомплита Google Books задайте `GOOGLE_BOOKS_API_KEY` в `backend/.env` или корневом `.env` (Docker).
 
 ## Возможности
 

@@ -15,14 +15,6 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
   return (
     <div className="min-h-screen">
       <header className="relative overflow-hidden border-b-2 border-gold/60 bg-navy text-paper shadow-[0_6px_0_rgba(201,162,39,0.35)]">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            backgroundImage:
-              'radial-gradient(1px 1px at 10% 20%, #e0c86a 50%, transparent), radial-gradient(1.5px 1.5px at 30% 70%, #f7f0e4 50%, transparent), radial-gradient(1px 1px at 70% 30%, #e0c86a 50%, transparent), radial-gradient(1px 1px at 85% 60%, #f7f0e4 50%, transparent), radial-gradient(1.5px 1.5px at 50% 40%, #c9a227 50%, transparent)',
-          }}
-          aria-hidden
-        />
         <div className="relative mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <NavLink to="/" className="group flex items-center gap-2">
             <StarBurst size={26} twinkle />

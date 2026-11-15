@@ -4,6 +4,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
 import type { Book, BookStatus, NoteKind, NoteSection } from '../api/types'
+import { BookCover } from '../components/BookCover'
 import { SketchPage } from '../components/SketchPage'
 
 const STATUS_LABEL: Record<string, string> = {
@@ -186,13 +187,11 @@ export function BookDetailPage() {
       </div>
 
       <div className="mb-8 flex flex-wrap gap-6">
-        {book.cover_url && (
-          <img
-            src={book.cover_url}
-            alt=""
-            className="h-44 border-2 border-gold/50 object-cover shadow-[4px_6px_0_rgba(30,58,95,0.15)]"
-          />
-        )}
+        <BookCover
+          src={book.cover_url}
+          size="lg"
+          className="border-2 shadow-[4px_6px_0_rgba(30,58,95,0.15)]"
+        />
         <form onSubmit={saveMeta} className="min-w-[240px] flex-1 space-y-3">
           <label className="block">
             <span className="text-sm font-semibold text-navy">Название</span>

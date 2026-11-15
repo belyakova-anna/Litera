@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { BookListItem } from '../api/types'
+import { BookCover } from './BookCover'
 
 const STATUS: Record<string, string> = {
   reading: 'читаю',
@@ -18,20 +19,7 @@ export function BookSticker({ book, index = 0 }: { book: BookListItem; index?: n
       className={`sticker-tilt paper-grain block border-2 border-navy/30 p-3 shadow-[4px_5px_0_rgba(30,58,95,0.15)] ${tilt}`}
     >
       <div className="flex gap-3">
-        <div className="h-28 w-20 shrink-0 overflow-hidden border border-gold/50 bg-cloud/40">
-          {book.cover_url ? (
-            <img
-              src={book.cover_url}
-              alt=""
-              className="h-full w-full object-cover"
-              loading="lazy"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center bg-navy/10 font-display text-2xl text-gold">
-              ✦
-            </div>
-          )}
-        </div>
+        <BookCover src={book.cover_url} size="card" />
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-xl font-semibold leading-tight text-navy">
             {book.title}
