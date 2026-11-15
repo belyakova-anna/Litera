@@ -25,14 +25,8 @@ export function BookSticker({ book, index = 0 }: { book: BookListItem; index?: n
             {book.title}
           </h3>
           <p className="mt-1 text-sm text-ink/70">{book.author || 'Автор неизвестен'}</p>
-          {book.genre && (
-            <p className="mt-1 text-sm font-medium text-ochre">{book.genre}</p>
-          )}
           <p className="mt-2 inline-block border border-dashed border-cobalt/40 px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-cobalt">
             {STATUS[book.status] ?? book.status}
-          </p>
-          <p className="mt-2 text-xs text-navy/50">
-            дней чтения: {book.reading_day_count}
           </p>
         </div>
       </div>

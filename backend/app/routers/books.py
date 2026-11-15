@@ -78,12 +78,6 @@ def list_books(db: Session = Depends(get_db)) -> list[BookListItem]:
 @router.post("", response_model=BookOut, status_code=status.HTTP_201_CREATED)
 def create_book(body: BookCreate, db: Session = Depends(get_db)) -> BookOut:
     book = Book(**body.model_dump())
-    # Default note prompt sections (empty — hints only)
-    book.notes = [
-        NoteSection(kind="about", title="О чём книга", markdown="", sort_order=0),
-        NoteSection(kind="message", title="Главный посыл", markdown="", sort_order=1),
-        NoteSection(kind="characters", title="Основные герои", markdown="", sort_order=2),
-    ]
     db.add(book)
     db.commit()
     db.refresh(book)

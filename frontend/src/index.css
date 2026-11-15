@@ -126,18 +126,34 @@
   }
 }
 
-/* MD editor theming */
-.w-md-editor {
-  --color-canvas-default: var(--color-paper) !important;
-  --color-fg-default: var(--color-ink) !important;
-  --color-border-default: color-mix(in srgb, var(--color-gold) 55%, var(--color-navy)) !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  font-family: var(--font-body) !important;
+/* Notes: raw editor + rendered preview */
+.notes-editor {
+  font-family: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', monospace;
 }
 
-.w-md-editor-toolbar {
-  background: color-mix(in srgb, var(--color-paper-deep) 80%, white) !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 40%, transparent) !important;
+.notes-preview .wmde-markdown {
+  background: transparent !important;
+  color: var(--color-ink) !important;
+  font-family: var(--font-body) !important;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.notes-preview .wmde-markdown h1,
+.notes-preview .wmde-markdown h2,
+.notes-preview .wmde-markdown h3 {
+  font-family: var(--font-display) !important;
+  color: var(--color-navy) !important;
+  border: none !important;
+  margin-top: 1.25em;
+}
+
+.notes-preview .wmde-markdown h1:first-child,
+.notes-preview .wmde-markdown h2:first-child,
+.notes-preview .wmde-markdown h3:first-child {
+  margin-top: 0;
+}
+
+.notes-preview .wmde-markdown a {
+  color: var(--color-cobalt) !important;
 }

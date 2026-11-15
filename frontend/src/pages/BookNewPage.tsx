@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { api, ApiError } from '../api/client'
 import type { BookStatus, GoogleBookSuggestion } from '../api/types'
 import { BookCover } from '../components/BookCover'
+import { BookNotesField, notesPayload } from '../components/BookNotes'
 import { SketchPage } from '../components/SketchPage'
 
 export function BookNewPage() {
@@ -20,6 +21,7 @@ export function BookNewPage() {
   const [googleId, setGoogleId] = useState<string | null>(null)
   const [description, setDescription] = useState<string | null>(null)
   const [status, setStatus] = useState<BookStatus>('reading')
+  const [notes, setNotes] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -84,6 +86,9 @@ export function BookNewPage() {
         status,
         started_at: status === 'reading' ? new Date().toISOString().slice(0, 10) : null,
       })
+      if (notes.trim()) {
+        await api.saveNotes(book.id, notesPayload(notes))
+      }
       navigate(`/books/${book.id}`)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Не удалось создать')
@@ -173,6 +178,11 @@ export function BookNewPage() {
               </select>
             </label>
           </div>
+        </div>
+
+        <div>
+          <h2 className="mb-3 font-display text-2xl text-navy">Заметки</h2>
+          <BookNotesField value={notes} onChange={setNotes} rows={10} />
         </div>
 
         {error && <p className="text-ochre">{error}</p>}

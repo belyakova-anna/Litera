@@ -20,13 +20,22 @@ export function BookCover({
 
   return (
     <div
-      className={`flex aspect-[2/3] shrink-0 items-center justify-center overflow-hidden border border-gold/50 bg-navy/10 font-display text-gold ${box} ${className}`}
+      className={`relative aspect-[2/3] shrink-0 overflow-hidden border border-gold/50 bg-navy/10 ${box} ${className}`}
       aria-hidden={!src}
     >
       {src ? (
-        <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
+        <img
+          src={src}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+          loading="lazy"
+        />
       ) : (
-        <span className={star}>✦</span>
+        <span
+          className={`absolute inset-0 flex items-center justify-center font-display text-gold ${star}`}
+        >
+          ✦
+        </span>
       )}
     </div>
   )
