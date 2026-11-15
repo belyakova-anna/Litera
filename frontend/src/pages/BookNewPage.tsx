@@ -5,12 +5,14 @@ import { api, ApiError } from '../api/client'
 import type { BookStatus, GoogleBookSuggestion } from '../api/types'
 import { BookCover } from '../components/BookCover'
 import { BookNotesField, notesPayload } from '../components/BookNotes'
+import { CoverPicker } from '../components/CoverPicker'
 import { SketchPage } from '../components/SketchPage'
 
 export function BookNewPage() {
   const navigate = useNavigate()
   const skipSearchRef = useRef(false)
   const searchGenRef = useRef(0)
+  const customCoverRef = useRef(false)
   const [suggestions, setSuggestions] = useState<GoogleBookSuggestion[]>([])
   const [searching, setSearching] = useState(false)
   const [searchHint, setSearchHint] = useState<string | null>(null)
@@ -60,6 +62,7 @@ export function BookNewPage() {
   function applySuggestion(s: GoogleBookSuggestion) {
     skipSearchRef.current = true
     searchGenRef.current += 1
+    customCoverRef.current = false
     setTitle(s.title)
     setAuthor(s.author)
     setGenre(s.genre)
@@ -69,6 +72,11 @@ export function BookNewPage() {
     setSuggestions([])
     setSearchHint(null)
     setSearching(false)
+  }
+
+  function setCover(url: string | null) {
+    customCoverRef.current = url !== null
+    setCoverUrl(url)
   }
 
   async function onSubmit(e: FormEvent) {
@@ -101,7 +109,7 @@ export function BookNewPage() {
     <SketchPage title="Новая запись">
       <form onSubmit={onSubmit} className="space-y-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-          <BookCover src={coverUrl} size="lg" className="self-center sm:self-start" />
+          <CoverPicker src={coverUrl} onChange={setCover} size="lg" />
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <div className="relative z-30">
               <label className="block">
@@ -113,8 +121,8 @@ export function BookNewPage() {
                     onChange={(e) => {
                       setTitle(e.target.value)
                       setGoogleId(null)
-                      setCoverUrl(null)
                       setDescription(null)
+                      if (!customCoverRef.current) setCoverUrl(null)
                     }}
                     placeholder="Начните вводить — подскажу из каталога…"
                     autoComplete="off"

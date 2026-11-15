@@ -50,7 +50,7 @@ class Book(Base):
     author: Mapped[str] = mapped_column(String(500), default="")
     genre: Mapped[str] = mapped_column(String(200), default="")
     google_books_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    cover_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    cover_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     description_hint: Mapped[str | None] = mapped_column(Text, nullable=True)
     started_at: Mapped[date | None] = mapped_column(Date, nullable=True)
     finished_at: Mapped[date | None] = mapped_column(Date, nullable=True)

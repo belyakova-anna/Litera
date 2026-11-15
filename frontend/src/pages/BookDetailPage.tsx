@@ -9,6 +9,7 @@ import {
   notesPayload,
   notesToMarkdown,
 } from '../components/BookNotes'
+import { CoverPicker } from '../components/CoverPicker'
 import { SketchPage } from '../components/SketchPage'
 
 const STATUS_LABEL: Record<string, string> = {
@@ -18,7 +19,13 @@ const STATUS_LABEL: Record<string, string> = {
   want: 'хочу прочитать',
 }
 
-type Meta = { title: string; author: string; genre: string; status: BookStatus }
+type Meta = {
+  title: string
+  author: string
+  genre: string
+  status: BookStatus
+  cover_url: string | null
+}
 
 function metaFromBook(b: Book): Meta {
   return {
@@ -26,6 +33,7 @@ function metaFromBook(b: Book): Meta {
     author: b.author,
     genre: b.genre,
     status: b.status as BookStatus,
+    cover_url: b.cover_url,
   }
 }
 
@@ -41,9 +49,9 @@ export function BookDetailPage() {
     author: '',
     genre: '',
     status: 'reading',
+    cover_url: null,
   })
   const [error, setError] = useState<string | null>(null)
-  const [message, setMessage] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -66,14 +74,12 @@ export function BookDetailPage() {
     setMeta(metaFromBook(book))
     setMarkdown(savedMarkdown)
     setEditing(false)
-    setMessage(null)
     setError(null)
   }
 
   async function saveAll() {
     if (!id || !book) return
     setSaving(true)
-    setMessage(null)
     setError(null)
     try {
       const [updated, savedNotes] = await Promise.all([
@@ -86,7 +92,6 @@ export function BookDetailPage() {
       setMarkdown(md)
       setSavedMarkdown(md)
       setEditing(false)
-      setMessage('Сохранено')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Не удалось сохранить')
     } finally {
@@ -130,7 +135,7 @@ export function BookDetailPage() {
             <button
               type="button"
               onClick={() => {
-                setMessage(null)
+                setError(null)
                 setEditing(true)
               }}
               className="text-sm font-medium text-cobalt underline"
@@ -150,11 +155,19 @@ export function BookDetailPage() {
 
       <header className="mb-8 border-b border-dashed border-gold/50 pb-6">
         <div className="flex flex-wrap items-start gap-5 sm:gap-6">
-          <BookCover
-            src={book.cover_url}
-            size="lg"
-            className="border-2 shadow-[4px_6px_0_rgba(30,58,95,0.15)]"
-          />
+          {editing ? (
+            <CoverPicker
+              src={meta.cover_url}
+              onChange={(cover_url) => setMeta({ ...meta, cover_url })}
+              size="lg"
+            />
+          ) : (
+            <BookCover
+              src={book.cover_url}
+              size="lg"
+              className="border-2 shadow-[4px_6px_0_rgba(30,58,95,0.15)]"
+            />
+          )}
           <div className="min-w-0 flex-1">
             {editing ? (
               <div className="space-y-3">
@@ -225,11 +238,7 @@ export function BookDetailPage() {
             <h2 className="mb-4 font-display text-3xl text-navy">Заметки</h2>
             <BookNotesField value={markdown} onChange={setMarkdown} />
             <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
-              {(message || error) && (
-                <span className={`text-sm ${error ? 'text-ochre' : 'text-cobalt'}`}>
-                  {error ?? message}
-                </span>
-              )}
+              {error && <span className="text-sm text-ochre">{error}</span>}
               <button
                 type="button"
                 onClick={cancelEdit}
@@ -250,11 +259,7 @@ export function BookDetailPage() {
         ) : (
           <>
             <BookNotesView markdown={markdown} />
-            {(message || error) && (
-              <p className={`mt-3 text-sm ${error ? 'text-ochre' : 'text-cobalt'}`}>
-                {error ?? message}
-              </p>
-            )}
+            {error && <p className="mt-3 text-sm text-ochre">{error}</p>}
           </>
         )}
       </section>
